@@ -98,9 +98,39 @@
             });
         }, observerOptions);
         
-        document.querySelectorAll('.timeline-item, .skill-card, .education-card').forEach(item => {
-            item.style.opacity = '0';
-            item.style.transform = 'translateY(20px)';
-            item.style.transition = 'all 0.6s ease';
-            observer.observe(item);
-        });
+ // تفعيل EmailJS
+emailjs.init("-I7EYK_t33XZUeia8");
+
+// الاستماع لحدث إرسال الفورم
+document.getElementById('contact-form').addEventListener('submit', function(event) {
+    event.preventDefault();
+    
+    const btn = this.querySelector('button[type="submit"]');
+    const originalText = btn.textContent;
+    
+    // تغيير نص الزر أثناء الإرسال
+    btn.textContent = 'جاري الإرسال...';
+    btn.disabled = true;
+
+    // إرسال الإيميل
+    emailjs.sendForm(
+        'service_s014tat',      // Service ID
+        'template_jlv7gfs',     // Template ID
+        this                     // الفورم
+    )
+    .then(function() {
+        // رسالة نجاح
+        alert('✅ تم إرسال رسالتك بنجاح!');
+        document.getElementById('contact-form').reset();
+    })
+    .catch(function(error) {
+        // رسالة خطأ
+        alert('❌ حدث خطأ في الإرسال. حاول مرة أخرى.');
+        console.error('Error:', error);
+    })
+    .finally(function() {
+        // إرجاع الزر لحالته الطبيعية
+        btn.textContent = originalText;
+        btn.disabled = false;
+    });
+});
